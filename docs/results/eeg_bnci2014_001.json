@@ -1,0 +1,155 @@
+{
+  "dataset": "BNCI2014_001 (BCI Competition IV 2a), training sessions",
+  "subjects": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "n_windows": 28512,
+  "n_trials": 2592,
+  "n_features": 88,
+  "chance": 0.25,
+  "features": "4-band log-variance per channel (88 feats), 1 s windows every 0.25 s",
+  "ci": "95% percentile, paired cluster bootstrap over subjects, n_boot=2000",
+  "models": {
+    "shrinkage LDA": {
+      "accuracy": {
+        "random_window_kfold": 0.4089506172839506,
+        "trial_wise_kfold": 0.3739478114478115,
+        "leave_one_subject_out": 0.3130260942760943
+      },
+      "inflation_pp": {
+        "random_vs_loso": [
+          9.59245230078563,
+          7.4001297699214375,
+          11.560044893378226
+        ],
+        "random_vs_trialwise": [
+          3.500280583613913,
+          2.805573092031426,
+          4.18814884960718
+        ],
+        "trialwise_vs_loso": [
+          6.092171717171718,
+          4.426206509539843,
+          7.533757716049383
+        ]
+      },
+      "loso_accuracy_per_subject": {
+        "1": 0.3345959595959596,
+        "2": 0.25757575757575757,
+        "3": 0.4100378787878788,
+        "4": 0.3191287878787879,
+        "5": 0.25978535353535354,
+        "6": 0.29261363636363635,
+        "7": 0.24684343434343434,
+        "8": 0.3355429292929293,
+        "9": 0.3611111111111111
+      }
+    },
+    "random forest": {
+      "accuracy": {
+        "random_window_kfold": 0.6292789001122334,
+        "trial_wise_kfold": 0.3532898428731762,
+        "leave_one_subject_out": 0.28352974186307517
+      },
+      "inflation_pp": {
+        "random_vs_loso": [
+          34.57491582491583,
+          32.761381172839506,
+          36.497088945005615
+        ],
+        "random_vs_trialwise": [
+          27.59890572390572,
+          24.989478114478114,
+          30.383698092031423
+        ],
+        "trialwise_vs_loso": [
+          6.976010101010105,
+          4.622527356902357,
+          9.532915965207632
+        ]
+      },
+      "loso_accuracy_per_subject": {
+        "1": 0.30808080808080807,
+        "2": 0.2689393939393939,
+        "3": 0.307449494949495,
+        "4": 0.26641414141414144,
+        "5": 0.2515782828282828,
+        "6": 0.26294191919191917,
+        "7": 0.2518939393939394,
+        "8": 0.32954545454545453,
+        "9": 0.30492424242424243
+      }
+    }
+  },
+  "audit_findings": [
+    {
+      "check": "group_overlap",
+      "severity": "critical",
+      "message": "9 of 9 groups appear in both train and test (100% of test samples have their group in the training fold)",
+      "evidence": {
+        "folds_affected": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "n_overlapping_groups": 9,
+        "n_groups": 9,
+        "mean_test_fraction_leaked": 1.0,
+        "example_groups": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      "fix": "split by group: leakproof.SubjectKFold / LeaveOneSubjectOut, or sklearn GroupKFold with groups=<id per sample>"
+    },
+    {
+      "check": "temporal_overlap",
+      "severity": "critical",
+      "message": "100.0% of test windows overlap in time with a training window (shared raw samples on both sides of the split)",
+      "evidence": {
+        "n_test_overlapping": 28504,
+        "n_test": 28512,
+        "fraction": 0.9997194163860831,
+        "folds_affected": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "fix": "split by trial/recording (SessionKFold) or use leakproof.PurgedKFold(purge=<window length>) so no window straddles the split"
+    },
+    {
+      "check": "temporal_adjacency",
+      "severity": "low",
+      "message": "<0.1% of test samples have a training sample within 1 time units (autocorrelation leaks across the split)",
+      "evidence": {
+        "n_test_adjacent": 8,
+        "n_test": 28512,
+        "fraction": 0.0002805836139169473,
+        "adjacency_threshold": 1.0,
+        "folds_affected": [
+          0,
+          1,
+          2,
+          4
+        ]
+      },
+      "fix": "use blocked time splits with a gap: leakproof.PurgedKFold(purge=..., embargo=...)"
+    }
+  ]
+}

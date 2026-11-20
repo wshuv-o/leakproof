@@ -1,0 +1,1 @@
+🔍 Is your ML result real? Detects data leakage in evaluation (subject/session overlap, overlapping windows, preprocessing before split, duplicates) and measures how much it inflated your score. Real EEG demo: random K-fold inflated accuracy by 34.6 pts (62.9% vs 28.4%). scikit-learn + Claude Code skill.

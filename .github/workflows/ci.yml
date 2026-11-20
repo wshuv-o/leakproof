@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.9", "3.12", "3.14"]
+        exclude:
+          - os: macos-latest
+            python-version: "3.9"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          allow-prereleases: true
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[dev]"
+      - name: Test
+        run: python -m pytest -q
+      - name: CLI smoke test
+        run: |
+          python -c "import numpy as np; r=np.random.default_rng(0); np.savez('d.npz', X=r.normal(size=(120,4)), y=r.integers(0,2,120), subject=np.repeat(np.arange(12),10))"
+          leakproof audit d.npz --groups subject --splitter subject
+          python -c "import subprocess,sys; sys.exit(0 if subprocess.run(['leakproof','audit','d.npz','--groups','subject']).returncode==1 else 1)"
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build
+      - run: python -m build
+      - name: Install wheel in a clean venv
+        run: |
+          python -m venv /tmp/v
+          /tmp/v/bin/pip install dist/*.whl
+          /tmp/v/bin/python -c "import leakproof; print(leakproof.__version__)"
+          /tmp/v/bin/leakproof --version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

@@ -1,0 +1,48 @@
+{
+  "subject overlap": {
+    "trials": 100,
+    "detection_rate": 1.0,
+    "false_positive_rate_medium_or_above": 0.0,
+    "false_positive_rate_low_or_above": 0.0,
+    "clean_findings_by_check": {}
+  },
+  "overlapping windows": {
+    "trials": 100,
+    "detection_rate": 1.0,
+    "false_positive_rate_medium_or_above": 0.0,
+    "false_positive_rate_low_or_above": 0.0,
+    "clean_findings_by_check": {}
+  },
+  "exact duplicates (5%)": {
+    "trials": 100,
+    "detection_rate": 1.0,
+    "false_positive_rate_medium_or_above": 0.0,
+    "false_positive_rate_low_or_above": 0.01,
+    "clean_findings_by_check": {
+      "near_duplicates": 1
+    }
+  },
+  "near duplicates (5%)": {
+    "trials": 100,
+    "detection_rate": 1.0,
+    "false_positive_rate_medium_or_above": 0.0,
+    "false_positive_rate_low_or_above": 0.01,
+    "clean_findings_by_check": {
+      "near_duplicates": 1
+    }
+  },
+  "selector fit on all rows": {
+    "trials": 100,
+    "detection_rate": 1.0,
+    "false_positive_rate_medium_or_above": 0.0,
+    "false_positive_rate_low_or_above": 0.0,
+    "clean_findings_by_check": {}
+  },
+  "target-derived column": {
+    "trials": 100,
+    "detection_rate": 1.0,
+    "false_positive_rate_medium_or_above": 0.0,
+    "false_positive_rate_low_or_above": 0.0,
+    "clean_findings_by_check": {}
+  }
+}

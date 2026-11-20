@@ -1,0 +1,15 @@
+{
+  "name": "leakproof-tools",
+  "description": "ML evaluation leakage auditing for Claude Code",
+  "owner": {
+    "name": "Wahiduzzaman Suva",
+    "email": "wshuvo360@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "leakproof",
+      "source": "./",
+      "description": "Audit ML evaluation for data leakage and measure the score inflation (skill + /leakage-audit command)"
+    }
+  ]
+}

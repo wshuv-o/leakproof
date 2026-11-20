@@ -1,0 +1,15 @@
+{
+  "name": "leakproof",
+  "displayName": "leakproof: ML leakage audit",
+  "version": "0.1.0",
+  "description": "Audit ML evaluation code and data for leakage (subject/session overlap, overlapping windows, preprocessing before the split, duplicates) and measure how much it inflated the score. Adds the ml-leakage-audit skill and the /leakage-audit command.",
+  "author": {
+    "name": "Wahiduzzaman Suva",
+    "email": "wshuvo360@gmail.com",
+    "url": "https://github.com/wshuv-o"
+  },
+  "homepage": "https://github.com/wshuv-o/leakproof",
+  "repository": "https://github.com/wshuv-o/leakproof",
+  "license": "MIT",
+  "keywords": ["data-leakage", "machine-learning", "cross-validation", "eeg", "reproducibility"]
+}

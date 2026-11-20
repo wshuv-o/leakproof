@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use leakproof in your research, please cite it as below."
+title: "leakproof: detecting and quantifying evaluation leakage in machine-learning experiments"
+type: software
+authors:
+  - family-names: Suva
+    given-names: Wahiduzzaman
+    email: wshuvo360@gmail.com
+version: 0.1.0
+date-released: 2026-11-20
+license: MIT
+repository-code: "https://github.com/wshuv-o/leakproof"
+url: "https://github.com/wshuv-o/leakproof"
+keywords:
+  - data leakage
+  - cross-validation
+  - EEG
+  - brain-computer interface
+  - reproducibility
+  - machine learning evaluation

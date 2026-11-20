@@ -1,0 +1,15 @@
+leakproof: LEAKAGE DETECTED (2 critical, 1 low)
+  audited: n_samples=28512, n_features=88, n_folds=5, splitter=KFold(n_splits=5, random_state=0, shuffle=True)
+  checks run: group_overlap, temporal, duplicates, preprocessing, label_probe
+
+[CRITICAL] group_overlap: 9 of 9 groups appear in both train and test (100% of test samples have their group in the training fold)
+    evidence: folds_affected=[0, 1, 2, 3, 4], n_overlapping_groups=9, n_groups=9, mean_test_fraction_leaked=1, example_groups=['1', '2', '3', '4', '5']
+    fix: split by group: leakproof.SubjectKFold / LeaveOneSubjectOut, or sklearn GroupKFold with groups=<id per sample>
+
+[CRITICAL] temporal_overlap: 100.0% of test windows overlap in time with a training window (shared raw samples on both sides of the split)
+    evidence: n_test_overlapping=28504, n_test=28512, fraction=0.9997, folds_affected=[0, 1, 2, 3, 4]
+    fix: split by trial/recording (SessionKFold) or use leakproof.PurgedKFold(purge=<window length>) so no window straddles the split
+
+[LOW] temporal_adjacency: <0.1% of test samples have a training sample within 1 time units (autocorrelation leaks across the split)
+    evidence: n_test_adjacent=8, n_test=28512, fraction=0.0002806, adjacency_threshold=1, folds_affected=[0, 1, 2, 4]
+    fix: use blocked time splits with a gap: leakproof.PurgedKFold(purge=..., embargo=...)

@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leakproof-eval"
+version = "0.1.0"
+description = "Catch evaluation leakage (subject overlap, overlapping windows, duplicates, preprocessing fitted before the split) in ML experiments."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Wahiduzzaman Suva", email = "wshuvo360@gmail.com" }]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22", "scipy>=1.9", "scikit-learn>=1.2"]
+keywords = ["machine-learning", "data-leakage", "cross-validation", "eeg", "bci", "evaluation", "scikit-learn", "reproducibility"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+  "Framework :: Pytest",
+]
+
+[project.optional-dependencies]
+demo = ["matplotlib>=3.6"]
+mne = ["mne>=1.5", "matplotlib>=3.6"]
+dev = ["pytest>=7", "matplotlib>=3.6", "build"]
+
+[project.urls]
+Homepage = "https://github.com/wshuv-o/leakproof"
+Repository = "https://github.com/wshuv-o/leakproof"
+Issues = "https://github.com/wshuv-o/leakproof/issues"
+
+[project.scripts]
+leakproof = "leakproof.cli:main"
+
+[project.entry-points.pytest11]
+leakproof = "leakproof.pytest_plugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+leakproof = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
