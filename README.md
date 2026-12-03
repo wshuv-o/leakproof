@@ -28,9 +28,8 @@ generalisation, and nothing in a standard `cross_val_score` call warns you.
 ## Install
 
 ```bash
-pip install leakproof-eval              # import name: leakproof   CLI: leakproof
-# not on PyPI yet? install from GitHub:
-pip install "git+https://github.com/wshuv-o/leakproof"
+pip install "git+https://github.com/wshuv-o/leakproof"   # import name: leakproof   CLI: leakproof
+# once released on PyPI: pip install leakproof-eval
 ```
 
 Core dependencies are numpy, scipy and scikit-learn only. Python 3.9 to 3.14.
@@ -235,7 +234,7 @@ mkdir -p ~/.agents/skills && cp -r skills/ml-leakage-audit ~/.agents/skills/
 mkdir -p .cursor/skills && cp -r /path/to/leakproof/skills/ml-leakage-audit .cursor/skills/
 ```
 
-The skill needs `pip install leakproof-eval` (or the GitHub install above) in the environment the agent uses.
+The skill needs leakproof installed (the GitHub install above) in the environment the agent uses.
 
 ## How it compares
 
