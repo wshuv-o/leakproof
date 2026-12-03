@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>leakproof: is your ML result real? Detect evaluation leakage</title>
+<meta name="description" content="leakproof finds evaluation leakage in machine-learning experiments (subject overlap, overlapping windows, duplicates, preprocessing fitted before the split) and measures how much it inflated your score. scikit-learn compatible. MIT.">
+<link rel="canonical" href="https://leakproof-eval.vercel.app/">
+<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="leakproof: is your ML result real?">
+<meta property="og:description" content="On real EEG, a random K-fold reported 62.9% accuracy. Leave-one-subject-out gives 28.4%. leakproof finds the leak and measures the inflation (+34.6 pts, 95% CI 32.8 to 36.5).">
+<meta property="og:url" content="https://leakproof-eval.vercel.app/">
+<meta property="og:image" content="https://leakproof-eval.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"leakproof","description":"Detect and quantify evaluation leakage in machine-learning experiments.","codeRepository":"https://github.com/wshuv-o/leakproof","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Wahiduzzaman Suva","url":"https://github.com/wshuv-o"}}
+</script>
+<style>
+:root{color-scheme:light dark;
+  --bg:#fbf8f2;--card:#ffffff;--fg:#1d1a16;--muted:#5b544a;--line:#e3dccf;--leak:#c2410c;--safe:#1d5fc4;--hl:#fff1d6;
+  --term:#1b1814;--tfg:#ece6db;--dim:#9b9283;--crit:#ff8a65;--low:#ffd27a;--ok:#9fd8a4;
+  --serif:Charter,"Bitstream Charter","Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#16130f;--card:#201c17;--fg:#f1ebe0;--muted:#b8ad9c;--line:#352e25;--leak:#ff8a50;--safe:#79a8ff;--hl:#3a2a12;--term:#0f0d0a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 var(--sans)}
+a{color:var(--safe)}
+:focus-visible{outline:2px solid var(--leak);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--fg);color:var(--bg);padding:6px 10px;z-index:9}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-size:15px}
+.brand{font-family:var(--serif);font-size:1.35rem;font-weight:700;color:var(--fg);text-decoration:none}
+.brand span{color:var(--leak)}
+.top nav a{color:var(--muted);text-decoration:none;margin-left:18px}
+@media (max-width:640px){.top nav a:not(:last-child){display:none}}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em}
+.hero{padding:44px 0 30px}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.8rem);line-height:1.05;margin:0 0 .35em}
+.hero p.lede{font-size:1.2rem;color:var(--muted);max-width:760px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:28px 0 10px}
+@media (max-width:720px){.big{grid-template-columns:1fr}}
+.num{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.num b{display:block;font-family:var(--serif);font-size:2.6rem;line-height:1.1}
+.num.leak b{color:var(--leak)}.num.safe b{color:var(--safe)}
+.num span{font-size:14.5px;color:var(--muted)}
+.fine{font-size:14px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.p{background:var(--leak);border-color:var(--leak);color:#fff}
+@media (prefers-color-scheme:dark){.btn.p{color:#1a0e05}}
+section{padding:44px 0;border-top:1px solid var(--line)}
+h2{font-size:2rem;margin:0 0 .4em}
+h3{font-size:1.25rem;margin:1.3em 0 .4em}
+p{max-width:780px}
+figure{margin:20px 0}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fbfbfa;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.code{position:relative;margin:14px 0}
+pre{margin:0;background:var(--term);color:var(--tfg);font:13.5px/1.55 var(--mono);padding:16px 18px;border-radius:10px;overflow-x:auto}
+.copy{position:absolute;top:8px;right:8px;font:12px var(--sans);background:#332c24;color:#f1ebe0;border:1px solid #4a4136;border-radius:6px;padding:4px 10px;cursor:pointer}
+.copy:hover{background:#4a4136}
+.c{color:var(--dim)}.pr{color:var(--ok)}.cr{color:var(--crit);font-weight:700}.lo{color:var(--low);font-weight:700}.k{color:#e7b56a}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td .lk{color:var(--leak);font-weight:700}td .sf{color:var(--safe);font-weight:700}
+code{font-family:var(--mono);font-size:.88em}
+p code,li code,td code{background:var(--hl);padding:1px 5px;border-radius:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:1.1rem}
+.card p{margin:0;font-size:15px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.two>div{min-width:0}
+.code pre{padding-right:70px}
+@media (max-width:640px){.code pre{padding-top:40px;padding-right:18px}}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+ul.l li{margin:.35em 0}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:14px}
+footer a{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="#">leak<span>proof</span></a>
+  <nav aria-label="Primary"><a href="#install">Install</a><a href="#audit">Audit</a><a href="#results">Results</a><a href="#detects">Detectors</a><a href="https://github.com/wshuv-o/leakproof">GitHub</a></nav>
+</header>
+<main id="main">
+<div class="hero">
+  <h1>Is your ML result real?</h1>
+  <p class="lede">leakproof finds <strong>evaluation leakage</strong> (the same subject on both sides of the split, overlapping windows, duplicated rows, a scaler or feature selector fitted before splitting) and <strong>measures how much it inflated your score</strong>, with a confidence interval.</p>
+  <div class="big" role="group" aria-label="Headline result on real EEG data">
+    <div class="num leak"><b>62.9%</b><span>random window-level 5-fold, random forest, 4-class EEG</span></div>
+    <div class="num safe"><b>28.4%</b><span>leave-one-subject-out, same windows, same model (chance is 25%)</span></div>
+    <div class="num"><b>+34.6 pts</b><span>inflation, 95% CI 32.8 to 36.5 (paired subject-cluster bootstrap)</span></div>
+  </div>
+  <p class="fine">BNCI2014-001 (BCI Competition IV 2a): 9 subjects, 28,512 one-second windows. Produced by <a href="https://github.com/wshuv-o/leakproof/blob/main/examples/eeg_bnci2014_001.py">examples/eeg_bnci2014_001.py</a>.</p>
+  <div class="btns"><a class="btn p" href="#install">Install</a><a class="btn" href="https://github.com/wshuv-o/leakproof">View on GitHub</a></div>
+</div>
+
+<section id="install" aria-labelledby="h-install">
+  <h2 id="h-install">Install</h2>
+  <p>leakproof isn't on PyPI yet. Install it from GitHub (Python 3.9 to 3.14). Core dependencies are numpy, scipy and scikit-learn only.</p>
+  <div class="code"><pre><code>pip install "git+https://github.com/wshuv-o/leakproof"</code></pre><button class="copy" type="button">Copy</button></div>
+  <p class="fine">The import name is <code>leakproof</code> and the CLI is <code>leakproof</code>. The distribution name in <code>pyproject.toml</code> is <code>leakproof-eval</code>. The <code>leakproof</code> and <code>leakproof-ml</code> packages on PyPI are unrelated projects.</p>
+  <h3>Five lines</h3>
+  <div class="code"><pre><code><span class="k">import</span> leakproof
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> KFold
+
+report = leakproof.audit(X, y, groups=subject_id, times=window_start_end,
+                         splitter=KFold(5, shuffle=True))
+print(report)</code></pre><button class="copy" type="button">Copy</button></div>
+</section>
+
+<section id="audit" aria-labelledby="h-audit">
+  <h2 id="h-audit">What an audit looks like</h2>
+  <p>This is the real audit of the EEG demo, saved in <a href="https://github.com/wshuv-o/leakproof/blob/main/docs/results/eeg_bnci2014_001_audit.txt">docs/results/eeg_bnci2014_001_audit.txt</a>:</p>
+<pre tabindex="0" aria-label="leakproof audit output"><code>leakproof: LEAKAGE DETECTED (2 critical, 1 low)
+  audited: n_samples=28512, n_features=88, n_folds=5, splitter=KFold(n_splits=5, random_state=0, shuffle=True)
+  checks run: group_overlap, temporal, duplicates, preprocessing, label_probe
+
+<span class="cr">[CRITICAL]</span> group_overlap: 9 of 9 groups appear in both train and test (100% of test samples
+           have their group in the training fold)
+    evidence: folds_affected=[0, 1, 2, 3, 4], n_overlapping_groups=9, n_groups=9, mean_test_fraction_leaked=1
+    fix: split by group: leakproof.SubjectKFold / LeaveOneSubjectOut, or sklearn GroupKFold with groups=&lt;id per sample&gt;
+
+<span class="cr">[CRITICAL]</span> temporal_overlap: 100.0% of test windows overlap in time with a training window
+           (shared raw samples on both sides of the split)
+    evidence: n_test_overlapping=28504, n_test=28512, fraction=0.9997, folds_affected=[0, 1, 2, 3, 4]
+    fix: split by trial/recording (SessionKFold) or use leakproof.PurgedKFold(purge=&lt;window length&gt;)
+
+<span class="lo">[LOW]</span> temporal_adjacency: &lt;0.1% of test samples have a training sample within 1 time units
+    evidence: n_test_adjacent=8, n_test=28512, fraction=0.0002806, adjacency_threshold=1
+    fix: use blocked time splits with a gap: leakproof.PurgedKFold(purge=..., embargo=...)</code></pre>
+  <h3>Then measure what the leak cost you</h3>
+  <div class="code"><pre><code><span class="k">from</span> leakproof <span class="k">import</span> estimate_inflation, LeaveOneSubjectOut
+res = estimate_inflation(pipeline, X, y, groups=subject_id,
+                         leaky_cv=KFold(5, shuffle=True, random_state=0),
+                         safe_cv=LeaveOneSubjectOut())
+print(res)
+<span class="c"># accuracy: leaky 40.9 vs safe 31.3 -> inflation 9.6 pp [95% CI 7.4 to 11.6 pp; group bootstrap, n=2000]</span></code></pre><button class="copy" type="button">Copy</button></div>
+  <h3>Try it in 20 seconds, no download</h3>
+  <p>The classic mistake: select features on all rows, then cross-validate. On 100 samples of pure noise with 2,000 features and random labels:</p>
+<pre tabindex="0" aria-label="feature selection example output"><code><span class="pr">$</span> python examples/feature_selection_leak.py
+select-then-CV accuracy: 81.0%   select-inside-CV accuracy: 52.0%
+leakproof: LEAKAGE DETECTED (1 critical)
+  audited: n_samples=100, n_features=2000, n_folds=5, splitter=StratifiedKFold(n_splits=5, random_state=0, shuffle=True)
+  checks run: duplicates, preprocessing, label_probe
+  skipped group_overlap: no groups= given (subject/patient/session ids)
+  skipped temporal: no times= given
+
+<span class="cr">[CRITICAL]</span> preprocessing_fit_on_full_data: step 'SelectKBest' (SelectKBest) was fitted on the full
+           dataset, not on the training fold - it used the labels, so test labels leaked into feature construction
+    evidence: distance_to_full_fit=0, min_distance_to_fold_fit=0.4472, n_folds_compared=5
+    fix: put the step inside a sklearn Pipeline and pass the *unfitted* pipeline to cross_val_score</code></pre>
+  <p class="fine">Output from a fresh <code>pip install</code> from GitHub, run on 3 Dec 2026.</p>
+</section>
+
+<section id="results" aria-labelledby="h-results">
+  <h2 id="h-results">Results on real data</h2>
+  <p>Every number here comes from a script in the repository. Re-run them to check.</p>
+  <figure>
+    <img src="eeg_inflation.png" width="1664" height="624" alt="Bar chart. Shrinkage LDA: random window 5-fold 40.9%, trial-wise 5-fold 37.4%, leave-one-subject-out 31.3%, inflation 9.6 points. Random forest: 62.9%, 35.3% and 28.4%, inflation 34.6 points. Chance is 25%." loading="lazy" decoding="async">
+    <figcaption>Same 28,512 EEG windows, same features, same model. Only the cross-validation split changes.</figcaption>
+  </figure>
+  <h3>EEG motor imagery: BNCI2014-001</h3>
+  <div class="tw"><table>
+    <thead><tr><th scope="col">Model</th><th scope="col">Random window 5-fold (leaky)</th><th scope="col">Trial-wise 5-fold (subjects shared)</th><th scope="col">Leave-one-subject-out</th><th scope="col">Inflation (95% CI)</th></tr></thead>
+    <tbody>
+      <tr><td>Shrinkage LDA</td><td class="n"><span class="lk">40.9%</span></td><td class="n">37.4%</td><td class="n"><span class="sf">31.3%</span></td><td class="n"><b>+9.6 pp</b> (7.4 to 11.6)</td></tr>
+      <tr><td>Random forest (150 trees)</td><td class="n"><span class="lk">62.9%</span></td><td class="n">35.3%</td><td class="n"><span class="sf">28.4%</span></td><td class="n"><b>+34.6 pp</b> (32.8 to 36.5)</td></tr>
+    </tbody>
+  </table></div>
+  <p>The random forest memorises near-identical overlapping windows, so the random split makes it look like the best model. Under leave-one-subject-out it is the worst. <strong>The model ranking flips.</strong></p>
+  <div class="two">
+    <div><h3>Not EEG: repeated recordings per patient</h3>
+      <p>UCI Parkinsons voice data, 195 recordings. A record-level stratified 5-fold scores <strong>92.3%</strong>, patient-wise 5-fold <strong>77.9%</strong>: <strong>+14.4 pp</strong> (95% CI 5.6 to 24.9). Balanced accuracy: +22.9 pp. leakproof flags <code>group_overlap</code> and <code>group_label_confound</code>.</p></div>
+    <div><h3>False positives, honestly</h3>
+      <p>Over 100 random datasets per scenario, every planted leak was detected at medium or above, and clean splits raised <strong>0%</strong> medium-or-above findings. Two scenarios raised a single <code>low</code> note on 1% of clean datasets. The planted leaks are blatant, so read the 100% with care.</p></div>
+  </div>
+</section>
+
+<section id="detects" aria-labelledby="h-detects">
+  <h2 id="h-detects">What it detects</h2>
+  <p>9 kinds of finding from 5 detectors. Each carries a severity, machine-readable evidence and a fix. <code>report.to_json()</code> gives the whole report for CI artifacts.</p>
+  <div class="cards">
+    <div class="card"><h3>Group overlap</h3><p>The same subject, patient or session in train and test; labels constant per subject (<code>group_label_confound</code>).</p></div>
+    <div class="card"><h3>Temporal</h3><p>Test windows sharing raw samples with training windows; adjacent samples with no purge gap.</p></div>
+    <div class="card"><h3>Duplicates</h3><p>Byte-identical rows across the split, and near-duplicates after robust scaling.</p></div>
+    <div class="card"><h3>Preprocessing</h3><p>A scaler, PCA or feature selector whose fitted statistics match the full data, not the training fold. Also data z-scored over the whole set.</p></div>
+    <div class="card"><h3>Label probe</h3><p>A single column that predicts the target almost perfectly out-of-fold, such as IDs or target-derived columns.</p></div>
+  </div>
+  <h3>Leakage-safe splitters, scikit-learn compatible</h3>
+  <div class="code"><pre><code><span class="k">from</span> leakproof <span class="k">import</span> SubjectKFold, LeaveOneSubjectOut, SessionKFold, LeaveOneSessionOut, PurgedKFold, make_groups
+
+cross_val_score(model, X, y, groups=subject, cv=SubjectKFold(5, shuffle=True, random_state=0))
+PurgedKFold(5, purge=1.0, embargo=0.5, times=window_start_end)  <span class="c"># blocked time folds with a gap</span></code></pre><button class="copy" type="button">Copy</button></div>
+  <p class="fine">Group splitters refuse to run without <code>groups=</code> instead of silently falling back to a random split.</p>
+</section>
+
+<section id="ci" aria-labelledby="h-ci">
+  <h2 id="h-ci">CLI, CI and coding agents</h2>
+  <div class="two">
+    <div>
+      <div class="code"><pre><code>leakproof audit data.npz --groups subject
+leakproof audit data.npz --groups subject --folds fold
+leakproof audit data.csv --y label --groups patient --times start,end --json</code></pre><button class="copy" type="button">Copy</button></div>
+      <p class="fine">Exit <code>0</code> clean, <code>1</code> leakage at or above <code>--fail-on</code> (default <code>medium</code>), <code>2</code> usage error. There's also <code>assert_no_leakage(...)</code> and a bundled pytest fixture, <code>leakage_guard</code>.</p>
+    </div>
+    <div>
+      <div class="code"><pre><code>/plugin marketplace add wshuv-o/leakproof
+/plugin install leakproof@leakproof-tools
+/leakage-audit train.py</code></pre><button class="copy" type="button">Copy</button></div>
+      <p class="fine">A Claude Code plugin with the <code>ml-leakage-audit</code> Agent Skill. It reads your training code for split mistakes, runs the audit, and reports each finding with a fix. The skill also works in Codex CLI and Cursor.</p>
+    </div>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="h-limits">
+  <h2 id="h-limits">Limits</h2>
+  <ul class="l">
+    <li>It sees only the arrays, folds and fitted objects you give it. It can't see features computed with future data upstream, or hyperparameters tuned on the test fold.</li>
+    <li>Temporal checks need <code>times=</code> and group checks need <code>groups=</code>. Without them those detectors are skipped, and the report says so.</li>
+    <li>The label probe tests one feature at a time. Near-duplicate detection misses transformed copies.</li>
+    <li>With few subjects (9 here) the inflation CI is wide and approximate. The EEG demo is a deliberately simple baseline: the point is the gap between protocols, not the absolute accuracy.</li>
+  </ul>
+  <p class="fine">There's a comparison with scikit-learn's group splitters, deepchecks, MOABB and leakproof-ml in the <a href="https://github.com/wshuv-o/leakproof#how-it-compares">README</a>. To cite it, see <a href="https://github.com/wshuv-o/leakproof/blob/main/CITATION.cff">CITATION.cff</a>.</p>
+</section>
+</main>
+<footer>
+  <p>leakproof by <a href="https://github.com/wshuv-o">Wahiduzzaman Suva</a> · <a href="https://github.com/wshuv-o/leakproof/blob/main/LICENSE">MIT licence</a> · <a href="https://github.com/wshuv-o/leakproof">Source on GitHub</a> · <a href="https://github.com/wshuv-o/leakproof/issues">Issues</a> · <a href="https://github.com/wshuv-o/leakproof/blob/main/docs/good-first-issues.md">Good first issues</a></p>
+</footer>
+</div>
+<p class="sr" aria-live="polite" id="live"></p>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard.writeText(b.parentNode.querySelector('code').innerText).then(function(){b.textContent='Copied';document.getElementById('live').textContent='Copied to clipboard';setTimeout(function(){b.textContent='Copy'},1500)},function(){b.textContent='Select text'})})});
+</script>
+</body>
+</html>

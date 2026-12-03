@@ -13,3 +13,5 @@ data/
 *.npz
 !tests/fixtures/*.npz
 .ipynb_checkpoints/
+
+.vercel

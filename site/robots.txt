@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://leakproof-eval.vercel.app/sitemap.xml
