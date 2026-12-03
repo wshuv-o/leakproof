@@ -2,7 +2,7 @@
 name: ml-leakage-audit
 description: Audits machine-learning training and evaluation code and data for evaluation leakage - the same subject, patient or session in train and test, overlapping or adjacent time windows across the split, exact or near-duplicate rows, scalers/PCA/feature selection fitted before splitting, and target-derived features - then runs the leakproof CLI or Python API on the data and reports each finding with severity, evidence, a concrete fix and the measured score inflation. Use when the user asks whether an ML, EEG/BCI, medical, biosignal or time-series result is trustworthy, mentions data leakage, cross-validation, GroupKFold, subject-wise or leave-one-subject-out evaluation, or when reviewing code that calls train_test_split, KFold or cross_val_score.
 license: MIT
-compatibility: Needs Python 3.9+ and pip install leakproof-eval (numpy, scipy, scikit-learn). Works in Claude Code, Codex CLI, Cursor and other Agent Skills clients.
+compatibility: Needs Python 3.9+ and pip install "git+https://github.com/wshuv-o/leakproof" (numpy, scipy, scikit-learn). Works in Claude Code, Codex CLI, Cursor and other Agent Skills clients.
 metadata:
   author: Wahiduzzaman Suva
   version: "0.1.0"
@@ -43,7 +43,7 @@ Find the code that loads data, preprocesses, splits and scores (search for
 
 ## Step 2 - run leakproof on the data
 
-Install if needed: `pip install leakproof-eval` (import name `leakproof`, CLI `leakproof`).
+Install if needed: `pip install "git+https://github.com/wshuv-o/leakproof"` (import name `leakproof`, CLI `leakproof`).
 
 Save the arrays the user's code actually uses, then audit the split they actually use:
 
